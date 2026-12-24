@@ -241,6 +241,28 @@ jobs:
       #     cd build
       #     & $sde -future -- ctest -L main -C Release --verbose --timeout 900
 
+  windows-msvc-cxx20:
+    name: windows / msvc-cxx20
+    runs-on: windows-2025
+
+    steps:
+      - name: Clone
+        id: checkout
+        uses: actions/checkout@v6
+
+      - name: Install Ninja
+        id: install_ninja
+        run: choco install ninja
+
+      - name: Build
+        id: cmake_build
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VCDIR=%%i"
+          call "%VCDIR%\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DGGML_NATIVE=OFF -DGGML_RPC=ON
+          cmake --build build -j %NUMBER_OF_PROCESSORS%
+
   build-cmake-pkg:
     runs-on: ubuntu-24.04
     steps:
